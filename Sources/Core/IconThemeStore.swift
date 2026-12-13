@@ -327,8 +327,8 @@ final class IconThemeStore {
     }
 
     private func swapInIconState(from oldID: String, to newID: String,
-        try? Hotd0g.grant(springBoardDir)
                                  appendIfMissing: Bool, log: (String) -> Void) throws -> Bool {
+        try? Hotd0g.grant(springBoardDir)
         var swappedPrimary = false
         for (path, _, layout) in try layouts() {
             var dict = layout
