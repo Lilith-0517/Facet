@@ -2,6 +2,18 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.18] - 2026-12-14
+
+### Added
+
+- Re-applied the local modifications on top of upstream 0.1.10 (fork version continues from 0.1.17 so it installs over the previous build): **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, and the custom-icon restore permission fix.
+
+## [0.1.10] - 2026-12-13
+
+### Added
+
+- **Sandbox Token (`YangJiiii/blobswap` compatibility)**: added **About → Sandbox Token (blobswap)** to import and consume sandbox-extension tokens from the `hotd0g` activation helper, allowing Facet to run with any custom Bundle ID alongside other `hotd0g` tools on a single explicit-App-ID certificate.
+
 ## [0.1.17] - 2026-12-13
 
 ### Fixed
