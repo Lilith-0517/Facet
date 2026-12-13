@@ -64,6 +64,11 @@ struct StatusBarTool: View {
                     }
                 }
                 Toggle(L("Hide charging icon"), isOn: $model.config.hideChargingIcon)
+                Toggle(L("Battery detail text"), isOn: $model.config.batteryDetailOn)
+                if model.config.batteryDetailOn {
+                    TextField(L("Battery detail text"), text: $model.config.batteryDetail)
+                        .autocorrectionDisabled()
+                }
             }
 
             Section {

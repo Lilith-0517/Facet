@@ -40,6 +40,11 @@ struct StatusBarConfig: Equatable, Codable {
     /// Force batteryState to unplugged so the green charging bolt disappears
     /// from the status bar while plugged in.
     var hideChargingIcon = false
+    /// Custom battery detail text (batteryDetailString). On iOS 26 the
+    /// percentage lives inside the battery glyph, so this may replace the
+    /// number inside the icon rather than sit beside it.
+    var batteryDetailOn = false
+    var batteryDetail = ""
     var gsmOn = false
     var gsmBars = 4
     var secondaryGsmOn = false
@@ -71,6 +76,8 @@ struct StatusBarConfig: Equatable, Codable {
         batteryOn = try c.decodeIfPresent(Bool.self, forKey: .batteryOn) ?? false
         battery = try c.decodeIfPresent(Int.self, forKey: .battery) ?? 100
         hideChargingIcon = try c.decodeIfPresent(Bool.self, forKey: .hideChargingIcon) ?? false
+        batteryDetailOn = try c.decodeIfPresent(Bool.self, forKey: .batteryDetailOn) ?? false
+        batteryDetail = try c.decodeIfPresent(String.self, forKey: .batteryDetail) ?? ""
         gsmOn = try c.decodeIfPresent(Bool.self, forKey: .gsmOn) ?? false
         gsmBars = try c.decodeIfPresent(Int.self, forKey: .gsmBars) ?? 4
         secondaryGsmOn = try c.decodeIfPresent(Bool.self, forKey: .secondaryGsmOn) ?? false
@@ -125,6 +132,7 @@ struct StatusBarConfig: Equatable, Codable {
         c.overrideBattery = batteryOn ? 1 : 0
         c.batteryCapacity = Int32(battery)
         c.hideChargingIcon = hideChargingIcon ? 1 : 0
+        c.overrideBatteryDetail = batteryDetailOn ? 1 : 0
         c.overrideGSMBars = gsmOn ? 1 : 0
         c.gsmBars = Int32(gsmBars)
         c.overrideSecondaryGSMBars = secondaryGsmOn ? 1 : 0
@@ -135,6 +143,7 @@ struct StatusBarConfig: Equatable, Codable {
         setCString(carrier, into: &c.carrier)
         setCString(secondaryCarrier, into: &c.secondaryCarrier)
         setCString(time, into: &c.timeText)
+        setCString(batteryDetail, into: &c.batteryDetail)
         setCString(breadcrumb, into: &c.breadcrumb)
         return c
     }

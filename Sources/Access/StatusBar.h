@@ -22,6 +22,7 @@ typedef struct {
     int overrideTime;             char timeText[64];          // clock text
     int overrideBattery;          int batteryCapacity;        // 0–100 on the battery
     int hideChargingIcon;         // force batteryState=unplugged (no green bolt)
+    int overrideBatteryDetail;    char batteryDetail[150];    // battery detail text
     int overrideGSMBars;          int gsmBars;                // 0–4 primary signal bars
     int overrideSecondaryGSMBars; int secondaryGsmBars;       // 0–4 secondary signal bars
     int overrideWiFiBars;         int wifiBars;               // 0–3 Wi-Fi bars

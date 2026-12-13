@@ -150,6 +150,11 @@ NSData *FacetStatusBarOverrideData(FacetStatusBarConfig config) {
         data.overrideBatteryState = 1;
         data.values.batteryState = 0;
     }
+    if (config.overrideBatteryDetail) {
+        data.overrideBatteryDetailString = 1;
+        strlcpy(data.values.batteryDetailString, config.batteryDetail,
+                sizeof(data.values.batteryDetailString));
+    }
     if (config.overrideGSMBars) {
         data.overrideGSMSignalStrengthBars = 1;
         data.values.GSMSignalStrengthBars = config.gsmBars;

@@ -58,7 +58,7 @@ struct SpringBoardTool: View {
                 } header: {
                     Text(L("Lock Screen footnote"))
                 } footer: {
-                    Text(L("Custom text shown at the bottom of the Lock Screen. Takes effect after a reboot."))
+                    Text(L("Custom text shown at the bottom of the Lock Screen."))
                 }
             }
 
@@ -113,7 +113,7 @@ struct SpringBoardTool: View {
                 try await Task.detached {
                     try PlistStore.shared.writeLockScreenFootnote(text) { _ in }
                 }.value
-                footnoteMessage = L("Footnote saved. Reboot to see it on the Lock Screen.")
+                footnoteMessage = L("Footnote saved. Check the Lock Screen.")
                 if text == nil { footnoteText = "" }
             } catch {
                 footnoteMessage = error.localizedDescription

@@ -2,6 +2,16 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.14] - 2026-12-13
+
+### Added
+
+- **Status Bar**: added **Battery detail text** toggle with a custom text field (`batteryDetailString`, classic struct path). On iOS 26 the percentage lives inside the battery glyph, so the text may replace the number inside the icon.
+
+### Fixed
+
+- **System Tweaks**: Lock Screen footnote copy no longer claims a reboot is required; it applies immediately.
+
 ## [0.1.13] - 2026-12-13
 
 ### Added

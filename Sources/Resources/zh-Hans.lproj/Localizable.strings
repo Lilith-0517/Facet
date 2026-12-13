@@ -298,3 +298,6 @@
 "Clear footnote" = "清除小字";
 "Custom text shown at the bottom of the Lock Screen. Takes effect after a reboot." = "锁屏底部显示的自定义文字，重启后生效。";
 "Footnote saved. Reboot to see it on the Lock Screen." = "小字已保存，重启后在锁屏查看。";
+"Battery detail text" = "电池小字";
+"Custom text shown at the bottom of the Lock Screen." = "锁屏底部显示的自定义文字。";
+"Footnote saved. Check the Lock Screen." = "小字已保存，去锁屏看看。";
