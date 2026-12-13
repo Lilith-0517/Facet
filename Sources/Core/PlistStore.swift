@@ -181,12 +181,59 @@ final class PlistStore {
         log("wrote \(changes.count) key(s) directly to \(domain.fileName) (reboot required)")
     }
 
+    // MARK: - Lock Screen footnote
+
+    /// SharedDeviceConfiguration.plist in the configuration-profiles system
+    /// group container; SpringBoard shows its LockScreenFootnote string at
+    /// the bottom of the Lock Screen (same key Nugget writes).
+    private var footnotePath: String {
+        "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles"
+            + "/Library/ConfigurationProfiles/SharedDeviceConfiguration.plist"
+    }
+
+    func lockScreenFootnote() -> String? {
+        let dir = (footnotePath as NSString).deletingLastPathComponent
+        guard (try? Hotd0g.grant(dir)) != nil,
+              let data = FileManager.default.contents(atPath: footnotePath),
+              let obj = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
+              let dict = obj as? [String: Any] else { return nil }
+        return dict["LockScreenFootnote"] as? String
+    }
+
+    /// Sets (or clears, when `text` is nil/empty) the Lock Screen footnote.
+    func writeLockScreenFootnote(_ text: String?, log: (String) -> Void) throws {
+        let dir = (footnotePath as NSString).deletingLastPathComponent
+        do {
+            try Hotd0g.grant(dir)
+        } catch {
+            throw PlistStoreError.io("ConfigurationProfiles grant failed: \(error.localizedDescription)")
+        }
+        let url = URL(fileURLWithPath: footnotePath)
+        let existing = try StoredFile.readIfPresent(url)
+        var dict = try existing.map { try StoredFile.dictionary($0, at: url) } ?? [:]
+        if let text, !text.isEmpty {
+            dict["LockScreenFootnote"] = text
+        } else {
+            dict.removeValue(forKey: "LockScreenFootnote")
+        }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: dict, format: .binary, options: 0) else {
+            throw PlistStoreError.io("could not encode SharedDeviceConfiguration.plist")
+        }
+        try inPlaceWrite(footnotePath, data, fileName: "SharedDeviceConfiguration.plist", grantPath: dir)
+        guard try StoredFile.readIfPresent(url) == data else {
+            throw PlistStoreError.io("verification failed: SharedDeviceConfiguration.plist")
+        }
+        FacetLog.shared.append("[prefs] LockScreenFootnote = \(text ?? "<remove>")")
+        log("LockScreenFootnote written (reboot required)")
+    }
+
     /// In-place write via open(O_CREAT|O_WRONLY|O_TRUNC); retries once after
-    /// re-granting Library if the first open is refused.
-    private func inPlaceWrite(_ path: String, _ data: Data, fileName: String) throws {
+    /// re-granting `grantPath` if the first open is refused.
+    private func inPlaceWrite(_ path: String, _ data: Data, fileName: String,
+                              grantPath: String = "/private/var/mobile/Library") throws {
         var fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
         if fd < 0, errno == EACCES || errno == EPERM {
-            try? Hotd0g.grant("/private/var/mobile/Library")
+            try? Hotd0g.grant(grantPath)
             fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
         }
         guard fd >= 0 else {

@@ -11,6 +11,10 @@ struct SpringBoardTool: View {
     var domains: Set<PlistDomain> = [.springboard, .globalPreferences]
     var titleKey: String = "System Tweaks"
 
+    @State private var footnoteText = ""
+    @State private var footnoteBusy = false
+    @State private var footnoteMessage: String?
+
     var body: some View {
         List {
             ForEach(SBCatalog.availableGroups(for: domains), id: \.self) { group in
@@ -28,6 +32,33 @@ struct SpringBoardTool: View {
                             }
                         }
                     }
+                }
+            }
+
+            if domains.contains(.springboard) {
+                Section {
+                    TextField(L("Footnote text"), text: $footnoteText)
+                        .autocorrectionDisabled()
+                    Button {
+                        applyFootnote(footnoteText)
+                    } label: {
+                        Label(L("Apply footnote"), systemImage: "textformat")
+                    }
+                    .disabled(footnoteBusy)
+                    Button(role: .destructive) {
+                        applyFootnote(nil)
+                    } label: {
+                        Label(L("Clear footnote"), systemImage: "textformat.alt")
+                    }
+                    .disabled(footnoteBusy)
+                    if let footnoteMessage {
+                        Text(footnoteMessage)
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text(L("Lock Screen footnote"))
+                } footer: {
+                    Text(L("Custom text shown at the bottom of the Lock Screen. Takes effect after a reboot."))
                 }
             }
 
@@ -51,7 +82,12 @@ struct SpringBoardTool: View {
                     .disabled(model.busy || !model.isDirty(for: domains))
             }
         }
-        .task { await model.load() }
+        .task {
+            await model.load()
+            if domains.contains(.springboard) {
+                footnoteText = await Task.detached { PlistStore.shared.lockScreenFootnote() }.value ?? ""
+            }
+        }
         .overlay { if model.busy { BusyOverlay(title: model.busyTitle, log: model.log) } }
         .animation(.easeInOut(duration: 0.18), value: model.busy)
         .alert(Brand.name, isPresented: Binding(
@@ -66,6 +102,23 @@ struct SpringBoardTool: View {
             }
         } message: {
             Text(model.alertMessage ?? "")
+        }
+    }
+
+    private func applyFootnote(_ text: String?) {
+        footnoteBusy = true
+        footnoteMessage = nil
+        Task {
+            do {
+                try await Task.detached {
+                    try PlistStore.shared.writeLockScreenFootnote(text) { _ in }
+                }.value
+                footnoteMessage = L("Footnote saved. Reboot to see it on the Lock Screen.")
+                if text == nil { footnoteText = "" }
+            } catch {
+                footnoteMessage = error.localizedDescription
+            }
+            footnoteBusy = false
         }
     }
 

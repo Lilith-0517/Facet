@@ -292,3 +292,9 @@
 "applicationState.db not found." = "未找到应用角标数据库。";
 "Badge updated. Refresh SpringBoard to apply (or force-restart if it doesn't update)." = "角标已修改，刷新 SpringBoard 生效（如未变化请强制重启）。";
 "All badges cleared. Refresh SpringBoard to apply (or force-restart if they don't clear)." = "已清除全部角标，刷新 SpringBoard 生效（如未变化请强制重启）。";
+"Lock Screen footnote" = "锁屏小字";
+"Footnote text" = "小字内容";
+"Apply footnote" = "应用小字";
+"Clear footnote" = "清除小字";
+"Custom text shown at the bottom of the Lock Screen. Takes effect after a reboot." = "锁屏底部显示的自定义文字，重启后生效。";
+"Footnote saved. Reboot to see it on the Lock Screen." = "小字已保存，重启后在锁屏查看。";

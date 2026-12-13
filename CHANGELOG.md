@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.13] - 2026-12-13
+
+### Added
+
+- **System Tweaks**: added **Lock Screen footnote** with a custom text field. Writes `LockScreenFootnote` into `SharedDeviceConfiguration.plist` (configuration-profiles system group) via hotd0g grant + in-place write; takes effect after a reboot.
+
 ## [0.1.12] - 2026-12-13
 
 ### Added
