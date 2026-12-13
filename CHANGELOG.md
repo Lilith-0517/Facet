@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.11] - 2026-12-13
+
+### Fixed
+
+- **System Tweaks**: granting the Preferences directory is refused (EPERM), so preference plists are now written in place with open(O_CREAT|O_TRUNC) after granting `Library`. If `com.apple.springboard.plist` still refuses the write, SpringBoard keys fall back to `.GlobalPreferences.plist`, and toggle state reads them back from there.
+
 ## [0.1.10] - 2026-12-13
 
 ### Fixed

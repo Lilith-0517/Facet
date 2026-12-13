@@ -5,6 +5,7 @@
 //  domain with a backup: other settings may have changed in the meantime.
 
 import Foundation
+import Darwin
 
 enum PlistDomain: String, CaseIterable {
     case springboard = "com.apple.springboard"
@@ -90,7 +91,15 @@ final class PlistStore {
 
     /// Reads the entire preference dictionary once (avoids repeated hotd0g grants during load).
     func dictionary(for domain: PlistDomain) -> [String: Any] {
-        readDiskDictionary(domain) ?? [:]
+        var dict = readDiskDictionary(domain) ?? [:]
+        if domain == .springboard, let global = readDiskDictionary(.globalPreferences) {
+            // SpringBoard keys may have been written to .GlobalPreferences as a
+            // fallback when com.apple.springboard.plist was not writable.
+            for (key, value) in global where dict[key] == nil && key.hasPrefix("SB") {
+                dict[key] = value
+            }
+        }
+        return dict
     }
 
     func allKeys(_ domain: PlistDomain) -> [String] {
@@ -98,7 +107,7 @@ final class PlistStore {
     }
 
     private func readDiskDictionary(_ domain: PlistDomain) -> [String: Any]? {
-        guard (try? Hotd0g.grant("/private/var/mobile/Library/Preferences")) != nil else { return nil }
+        guard (try? Hotd0g.grant("/private/var/mobile/Library")) != nil else { return nil }
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         guard let data = FileManager.default.contents(atPath: path),
               let obj = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
@@ -121,24 +130,33 @@ final class PlistStore {
         for (key, value) in changes {
             FacetLog.shared.append("[prefs] set \(key) = \(value.map { "\($0)" } ?? "<remove>") in \(domain.fileName)")
         }
-        try writeFileFallback(domain, changes: changes, captureOriginals: true, log: log)
+        do {
+            try writeFileFallback(domain, changes: changes, captureOriginals: true, log: log)
+        } catch {
+            // com.apple.springboard.plist is not writable on some iOS builds
+            // even with the Library grant. Fall back to .GlobalPreferences,
+            // which SpringBoard may still honor for SB* keys on iOS 26.
+            guard domain == .springboard else { throw error }
+            FacetLog.shared.append("[prefs] springboard write failed (\(error.localizedDescription)); falling back to .GlobalPreferences")
+            log("com.apple.springboard.plist not writable; writing keys to .GlobalPreferences.plist instead")
+            try writeFileFallback(.globalPreferences, changes: changes, captureOriginals: true, log: log)
+        }
         return true
     }
 
-    /// Writes the plist file in place through the hotd0g shim, granting the
-    /// Preferences directory itself. Foundation's `Data.write(to:)` after a
-    /// grant on the parent `Library` directory fails with a permission error
-    /// for `com.apple.springboard.plist` on iOS 26, while the shim's
-    /// open(O_CREAT|O_TRUNC) write (the same path the status-bar tool uses)
-    /// is covered by the sandbox extension.
+    /// Writes the plist file in place with open(O_CREAT|O_TRUNC) after granting
+    /// `/private/var/mobile/Library`. Granting the Preferences directory itself
+    /// is refused (EPERM), and Foundation's `Data.write(to:)` after the Library
+    /// grant fails with a permission error; the in-place write is what the
+    /// sandbox extension covers (same approach as the status-bar tool).
     private func writeFileFallback(_ domain: PlistDomain, changes: [String: Any?],
                                    captureOriginals: Bool, log: (String) -> Void) throws {
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         let url = URL(fileURLWithPath: path)
         do {
-            try Hotd0g.grant("/private/var/mobile/Library/Preferences")
+            try Hotd0g.grant("/private/var/mobile/Library")
         } catch {
-            throw PlistStoreError.io("Preferences grant failed: \(error.localizedDescription)")
+            throw PlistStoreError.io("Library grant failed: \(error.localizedDescription)")
         }
         let existing = try StoredFile.readIfPresent(url)
         var dict = try existing.map { try StoredFile.dictionary($0, at: url) } ?? [:]
@@ -155,16 +173,41 @@ final class PlistStore {
         guard let data = try? PropertyListSerialization.data(fromPropertyList: dict, format: .binary, options: 0) else {
             throw PlistStoreError.io("could not encode \(domain.fileName)")
         }
-        do {
-            try Hotd0g.writeCreating(path, data)
-        } catch {
-            throw PlistStoreError.io("\(domain.fileName) is not writable: \(error.localizedDescription)")
-        }
-        guard try Hotd0g.readOptional(path) == data else {
+        try inPlaceWrite(path, data, fileName: domain.fileName)
+        guard try StoredFile.readIfPresent(url) == data else {
             throw PlistStoreError.io("verification failed: \(domain.fileName)")
         }
         FacetLog.shared.append("[prefs] wrote \(changes.count) key(s) directly to \(domain.fileName) — reboot required")
         log("wrote \(changes.count) key(s) directly to \(domain.fileName) (reboot required)")
+    }
+
+    /// In-place write via open(O_CREAT|O_WRONLY|O_TRUNC); retries once after
+    /// re-granting Library if the first open is refused.
+    private func inPlaceWrite(_ path: String, _ data: Data, fileName: String) throws {
+        var fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
+        if fd < 0, errno == EACCES || errno == EPERM {
+            try? Hotd0g.grant("/private/var/mobile/Library")
+            fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
+        }
+        guard fd >= 0 else {
+            throw PlistStoreError.io("\(fileName) is not writable: \(String(cString: strerror(errno))) (open)")
+        }
+        defer { close(fd) }
+        var ok = true
+        data.withUnsafeBytes { raw in
+            var remaining = raw.count
+            var base = raw.baseAddress
+            while remaining > 0 {
+                let n = Darwin.write(fd, base, remaining)
+                if n <= 0 { ok = false; break }
+                remaining -= n
+                base = base?.advanced(by: n)
+            }
+        }
+        fsync(fd)
+        if !ok {
+            throw PlistStoreError.io("\(fileName) write failed: \(String(cString: strerror(errno)))")
+        }
     }
 
     // MARK: - Restore
