@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.9] - 2026-12-13
+
+### Added
+
+- **Status Bar**: added **Hide SIM label badge** toggle that clears the boxed SIM plan-label badge iOS shows before the carrier name in Control Center (classic struct badge override on iOS 26 and earlier, empty `badgeString` in the iOS 27+ archive).
+
 ## [0.1.8] - 2026-12-13
 
 ### Added
