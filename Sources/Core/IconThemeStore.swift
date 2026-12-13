@@ -44,6 +44,7 @@ final class IconThemeStore {
     private let fm = FileManager.default
     private let libraryRoot = "/private/var/mobile/Library"
     private let webClipsDir = "/private/var/mobile/Library/WebClips"
+    private let springBoardDir = "/private/var/mobile/Library/SpringBoard"
     private let iconStatePath = "/private/var/mobile/Library/SpringBoard/IconState.plist"
     private let desiredIconStatePath = "/private/var/mobile/Library/SpringBoard/DesiredIconState.plist"
 
@@ -244,6 +245,8 @@ final class IconThemeStore {
 
     func restore(_ record: ThemedIconRecord, log: (String) -> Void) throws {
         try Hotd0g.grant(libraryRoot)
+        try? Hotd0g.grant(webClipsDir)
+        try? Hotd0g.grant(springBoardDir)
         let clipDir = "\(webClipsDir)/\(record.webclipID).webclip"
         var records = try readRecords()
         guard records.contains(where: { $0.id == record.id && $0.webclipID == record.webclipID }) else {
@@ -267,6 +270,8 @@ final class IconThemeStore {
 
     func restoreAll(log: (String) -> Void) throws {
         try Hotd0g.grant(libraryRoot)
+        try? Hotd0g.grant(webClipsDir)
+        try? Hotd0g.grant(springBoardDir)
         let records = try readRecords()
         // Validate both snapshots before deleting any clips or their recovery records.
         let primary = try Data(contentsOf: iconStateBackupURL)
@@ -322,6 +327,7 @@ final class IconThemeStore {
     }
 
     private func swapInIconState(from oldID: String, to newID: String,
+        try? Hotd0g.grant(springBoardDir)
                                  appendIfMissing: Bool, log: (String) -> Void) throws -> Bool {
         var swappedPrimary = false
         for (path, _, layout) in try layouts() {
@@ -356,6 +362,7 @@ final class IconThemeStore {
     }
 
     private func appendToIconStateIfAbsent(_ newID: String, log: (String) -> Void) throws -> Bool {
+        try? Hotd0g.grant(springBoardDir)
         for (path, _, layout) in try layouts() {
             var dict = layout
             if containsIdentifier(dict, id: newID) { continue }
@@ -376,6 +383,7 @@ final class IconThemeStore {
     }
 
     private func removeFromIconState(_ targetID: String, log: (String) -> Void) throws {
+        try? Hotd0g.grant(springBoardDir)
         for (path, _, layout) in try layouts() {
             var dict = layout
             if let bar = dict["buttonBar"] {

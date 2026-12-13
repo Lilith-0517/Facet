@@ -2,11 +2,17 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
-## [0.1.9.1] - 2026-12-13
+## [0.1.17] - 2026-12-13
+
+### Fixed
+
+- **Custom icons**: restore / restore-all now also grant the `WebClips` and `SpringBoard` directories before deleting a `.webclip` or rewriting `IconState.plist`; previously only the `Library` root was granted, so restoring failed with "no access permission" and the original icon was not hidden in place.
+
+## [0.1.16] - 2026-12-13
 
 ### Added
 
-- Re-applied the local modifications on top of upstream 0.1.9: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, and the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys.
+- Re-applied the local modifications on top of upstream 0.1.9 (fork version continues from 0.1.15 so it installs over the previous build): **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, and the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys.
 
 ## [0.1.9] - 2026-12-13
 
