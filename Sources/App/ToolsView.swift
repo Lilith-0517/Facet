@@ -51,7 +51,7 @@ struct ToolsView: View {
                             detail: L("Hidden camera switches"))
                 }
                 NavigationLink {
-                    SpringBoardTool(domains: [.springboard, .globalPreferences], titleKey: "System Tweaks")
+                    SpringBoardTool(domains: [.springboard, .globalPreferences, .sharingd], titleKey: "System Tweaks")
                 } label: {
                     ToolRow(icon: "switch.2", tint: .indigo,
                             title: L("System Tweaks"),

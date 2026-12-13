@@ -301,3 +301,6 @@
 "Battery detail text" = "電池小字";
 "Custom text shown at the bottom of the Lock Screen." = "鎖屏底部顯示的自訂文字。";
 "Footnote saved. Check the Lock Screen." = "小字已儲存，去鎖屏看看。";
+"AirDrop" = "AirDrop";
+"No AirDrop “Everyone” time limit" = "AirDrop「所有人」不限時";
+"Keeps AirDrop receiving from Everyone on instead of reverting after 10 minutes." = "AirDrop 接收保持「所有人」，不再 10 分鐘後自動切回。";

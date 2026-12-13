@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.15] - 2026-12-13
+
+### Added
+
+- **System Tweaks**: added **No AirDrop “Everyone” time limit** (`OverrideTimeLimitEveryoneMode` in `com.apple.sharingd.plist`, new sharingd plist domain).
+
 ## [0.1.14] - 2026-12-13
 
 ### Added

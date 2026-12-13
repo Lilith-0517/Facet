@@ -35,7 +35,7 @@ struct SBTweak: Identifiable {
 
 enum SBCatalog {
     static let groups: [String] = [
-        "Dynamic Island", "Lock Screen", "Power", "Status Bar", "Camera", "Developer",
+        "Dynamic Island", "Lock Screen", "Power", "Status Bar", "AirDrop", "Camera", "Developer",
     ]
 
     static let tweaks: [SBTweak] = [
@@ -83,6 +83,11 @@ enum SBCatalog {
         SBTweak(key: "SBDisableClockIconSecondsHand", domain: .globalPreferences, group: "Status Bar",
                 titleKey: "Freeze the Clock icon second hand",
                 detailKey: "Stops the live second hand on the Clock app icon."),
+        // AirDrop (com.apple.sharingd; Nugget writes the managed-preferences
+        // copy, Facet writes the user-domain file sharingd also reads)
+        SBTweak(key: "OverrideTimeLimitEveryoneMode", domain: .sharingd, group: "AirDrop",
+                titleKey: "No AirDrop “Everyone” time limit",
+                detailKey: "Keeps AirDrop receiving from Everyone on instead of reverting after 10 minutes."),
         // Camera (verified customer-build preferences in com.apple.camera.plist)
         SBTweak(key: "CAMUserPreferenceEnableHistogram", domain: .camera, group: "Camera",
                 titleKey: "Live histogram",
