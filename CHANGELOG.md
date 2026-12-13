@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.12] - 2026-12-13
+
+### Added
+
+- **Status Bar**: added **Hide charging icon** toggle (classic struct path) that forces `batteryState` to unplugged, removing the green fill and bolt from the status-bar battery while plugged in. This is separate from System Tweaks' Hide the charging banner, which targets the Lock Screen charging notice.
+
 ## [0.1.11] - 2026-12-13
 
 ### Fixed

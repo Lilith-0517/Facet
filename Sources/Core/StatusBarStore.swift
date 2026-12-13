@@ -37,6 +37,9 @@ struct StatusBarConfig: Equatable, Codable {
     var time = ""
     var batteryOn = false
     var battery = 100
+    /// Force batteryState to unplugged so the green charging bolt disappears
+    /// from the status bar while plugged in.
+    var hideChargingIcon = false
     var gsmOn = false
     var gsmBars = 4
     var secondaryGsmOn = false
@@ -67,6 +70,7 @@ struct StatusBarConfig: Equatable, Codable {
         time = try c.decodeIfPresent(String.self, forKey: .time) ?? ""
         batteryOn = try c.decodeIfPresent(Bool.self, forKey: .batteryOn) ?? false
         battery = try c.decodeIfPresent(Int.self, forKey: .battery) ?? 100
+        hideChargingIcon = try c.decodeIfPresent(Bool.self, forKey: .hideChargingIcon) ?? false
         gsmOn = try c.decodeIfPresent(Bool.self, forKey: .gsmOn) ?? false
         gsmBars = try c.decodeIfPresent(Int.self, forKey: .gsmBars) ?? 4
         secondaryGsmOn = try c.decodeIfPresent(Bool.self, forKey: .secondaryGsmOn) ?? false
@@ -120,6 +124,7 @@ struct StatusBarConfig: Equatable, Codable {
         c.overrideTime = timeOn ? 1 : 0
         c.overrideBattery = batteryOn ? 1 : 0
         c.batteryCapacity = Int32(battery)
+        c.hideChargingIcon = hideChargingIcon ? 1 : 0
         c.overrideGSMBars = gsmOn ? 1 : 0
         c.gsmBars = Int32(gsmBars)
         c.overrideSecondaryGSMBars = secondaryGsmOn ? 1 : 0

@@ -21,6 +21,7 @@ typedef struct {
     int hideCarrierBadge;         // clear SIM plan-label badge before carrier names
     int overrideTime;             char timeText[64];          // clock text
     int overrideBattery;          int batteryCapacity;        // 0–100 on the battery
+    int hideChargingIcon;         // force batteryState=unplugged (no green bolt)
     int overrideGSMBars;          int gsmBars;                // 0–4 primary signal bars
     int overrideSecondaryGSMBars; int secondaryGsmBars;       // 0–4 secondary signal bars
     int overrideWiFiBars;         int wifiBars;               // 0–3 Wi-Fi bars

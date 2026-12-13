@@ -145,6 +145,11 @@ NSData *FacetStatusBarOverrideData(FacetStatusBarConfig config) {
         data.overrideBatteryCapacity = 1;
         data.values.batteryCapacity = config.batteryCapacity;
     }
+    if (config.hideChargingIcon) {
+        // batteryState 0 = unplugged: no green fill, no bolt, even on AC.
+        data.overrideBatteryState = 1;
+        data.values.batteryState = 0;
+    }
     if (config.overrideGSMBars) {
         data.overrideGSMSignalStrengthBars = 1;
         data.values.GSMSignalStrengthBars = config.gsmBars;

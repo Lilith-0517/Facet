@@ -63,6 +63,7 @@ struct StatusBarTool: View {
                         LabeledContent(L("Shown value"), value: "\(model.config.battery)%")
                     }
                 }
+                Toggle(L("Hide charging icon"), isOn: $model.config.hideChargingIcon)
             }
 
             Section {
