@@ -256,6 +256,7 @@
 "Network type" = "网络制式";
 "Satellite" = "卫星";
 "Hide Bluetooth" = "隐藏蓝牙图标";
+"Hide SIM label badge" = "隐藏号码标签徽章";
 "Show seconds in system time (HH:mm:ss)" = "系统时间显示秒数（HH:mm:ss）";
 "Sets AppleICUTimeFormatStrings so system time displays seconds. Force-restart after applying." = "让系统时间显示秒数。";
 "Camera" = "相机";

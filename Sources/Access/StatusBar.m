@@ -130,6 +130,13 @@ NSData *FacetStatusBarOverrideData(FacetStatusBarConfig config) {
         strlcpy(data.values.secondaryServiceCrossfadeString, config.secondaryCarrier,
                 sizeof(data.values.secondaryServiceCrossfadeString));
     }
+    if (config.hideCarrierBadge) {
+        // Override both SIM plan-label badges with empty strings (the struct
+        // is memset to zero, so the badge buffers are already empty) so the
+        // boxed label iOS shows before the carrier name disappears.
+        data.overridePrimaryServiceBadgeString = 1;
+        data.overrideSecondaryServiceBadgeString = 1;
+    }
     if (config.overrideTime) {
         data.overrideTimeString = 1;
         strlcpy(data.values.timeString, config.timeText, sizeof(data.values.timeString));

@@ -30,6 +30,9 @@ struct StatusBarConfig: Equatable, Codable {
     var cellularType = 10
     var secondaryCarrierOn = false
     var secondaryCarrier = ""
+    /// Hide the boxed SIM plan-label badge iOS puts before the carrier name
+    /// in Control Center (badgeString / primaryServiceBadgeString).
+    var hideCarrierBadge = false
     var timeOn = false
     var time = ""
     var batteryOn = false
@@ -59,6 +62,7 @@ struct StatusBarConfig: Equatable, Codable {
         cellularType = try c.decodeIfPresent(Int.self, forKey: .cellularType) ?? 10
         secondaryCarrierOn = try c.decodeIfPresent(Bool.self, forKey: .secondaryCarrierOn) ?? false
         secondaryCarrier = try c.decodeIfPresent(String.self, forKey: .secondaryCarrier) ?? ""
+        hideCarrierBadge = try c.decodeIfPresent(Bool.self, forKey: .hideCarrierBadge) ?? false
         timeOn = try c.decodeIfPresent(Bool.self, forKey: .timeOn) ?? false
         time = try c.decodeIfPresent(String.self, forKey: .time) ?? ""
         batteryOn = try c.decodeIfPresent(Bool.self, forKey: .batteryOn) ?? false
@@ -112,6 +116,7 @@ struct StatusBarConfig: Equatable, Codable {
         var c = FacetStatusBarConfig()
         c.overrideCarrier = carrierOn ? 1 : 0
         c.overrideSecondaryCarrier = secondaryCarrierOn ? 1 : 0
+        c.hideCarrierBadge = hideCarrierBadge ? 1 : 0
         c.overrideTime = timeOn ? 1 : 0
         c.overrideBattery = batteryOn ? 1 : 0
         c.batteryCapacity = Int32(battery)

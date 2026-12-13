@@ -108,7 +108,8 @@ enum StatusBarArchive {
             return .uid(idx)
         }
 
-        func addCellular(_ carrier: String?, bars: Int?, type: Int = 0) -> Int {
+        func addCellular(_ carrier: String?, bars: Int?, type: Int = 0,
+                         hideBadge: Bool = false) -> Int {
             let clamped = max(0, min(5, bars ?? 4))
             let clampedType = max(0, min(15, type))
             let textRef: BPValue
@@ -117,8 +118,11 @@ enum StatusBarArchive {
             } else {
                 textRef = .uid(0)
             }
+            // Explicit empty badge string suppresses the boxed SIM plan-label
+            // badge; null leaves whatever the system merges in.
+            let badgeRef: BPValue = hideBadge ? .uid(add(.string(""))) : .uid(0)
             let pairs: [(String, BPValue)] = [
-                ("badgeString", .uid(0)),
+                ("badgeString", badgeRef),
                 ("callForwardingEnabled", .bool(false)),
                 ("crossfadeString", textRef),
                 ("displayRawValue", .int(0)),
@@ -231,13 +235,15 @@ enum StatusBarArchive {
         if hasPrimaryCellular {
             let name = config.carrierOn ? config.carrier : nil
             let bars = config.gsmOn ? config.gsmBars : nil
-            dataPairs.append(("cellularEntry", .uid(addCellular(name, bars: bars, type: config.cellularType))))
+            dataPairs.append(("cellularEntry", .uid(addCellular(name, bars: bars, type: config.cellularType,
+                                                                hideBadge: config.hideCarrierBadge))))
         }
         if (config.secondaryCarrierOn && !config.secondaryCarrier.isEmpty) || config.secondaryGsmOn {
             let name = config.secondaryCarrierOn ? config.secondaryCarrier : nil
             let bars = config.secondaryGsmOn ? config.secondaryGsmBars : nil
             let secondaryType = hasPrimaryCellular ? 0 : config.cellularType
-            dataPairs.append(("secondaryCellularEntry", .uid(addCellular(name, bars: bars, type: secondaryType))))
+            dataPairs.append(("secondaryCellularEntry", .uid(addCellular(name, bars: bars, type: secondaryType,
+                                                                         hideBadge: config.hideCarrierBadge))))
         }
         if config.timeOn && !config.time.isEmpty {
             let entryIdx = addStringEntry(config.time)

@@ -256,6 +256,7 @@
 "Network type" = "Network type";
 "Satellite" = "Satellite";
 "Hide Bluetooth" = "Hide Bluetooth";
+"Hide SIM label badge" = "Hide SIM label badge";
 "Show seconds in system time (HH:mm:ss)" = "Show seconds in system time (HH:mm:ss)";
 "Sets AppleICUTimeFormatStrings so system time displays seconds. Force-restart after applying." = "Display seconds in system time.";
 "Camera" = "Camera";

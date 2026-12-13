@@ -22,6 +22,7 @@ struct StatusBarTool: View {
                     TextField(L("Carrier text"), text: $model.config.secondaryCarrier)
                         .textInputAutocapitalization(.never)
                 }
+                Toggle(L("Hide SIM label badge"), isOn: $model.config.hideCarrierBadge)
                 if model.usesArchive {
                     Picker(L("Network type"), selection: $model.config.cellularType) {
                         Text("5G").tag(10)
