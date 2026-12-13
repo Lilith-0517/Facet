@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.10] - 2026-12-13
+
+### Fixed
+
+- **System Tweaks**: preference plists are now written in place through the hotd0g shim after granting the Preferences directory, instead of Foundation `Data.write` after granting `Library`. The old path failed with a permission error on `com.apple.springboard.plist` under iOS 26 (e.g. Hide the charging banner could never apply).
+
 ## [0.1.9] - 2026-12-13
 
 ### Added

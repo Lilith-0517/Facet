@@ -98,7 +98,7 @@ final class PlistStore {
     }
 
     private func readDiskDictionary(_ domain: PlistDomain) -> [String: Any]? {
-        guard (try? Hotd0g.grant("/private/var/mobile/Library")) != nil else { return nil }
+        guard (try? Hotd0g.grant("/private/var/mobile/Library/Preferences")) != nil else { return nil }
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         guard let data = FileManager.default.contents(atPath: path),
               let obj = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
@@ -125,16 +125,21 @@ final class PlistStore {
         return true
     }
 
-    /// Writes the plist file directly after granting `/private/var/mobile/Library`.
+    /// Writes the plist file in place through the hotd0g shim, granting the
+    /// Preferences directory itself. Foundation's `Data.write(to:)` after a
+    /// grant on the parent `Library` directory fails with a permission error
+    /// for `com.apple.springboard.plist` on iOS 26, while the shim's
+    /// open(O_CREAT|O_TRUNC) write (the same path the status-bar tool uses)
+    /// is covered by the sandbox extension.
     private func writeFileFallback(_ domain: PlistDomain, changes: [String: Any?],
                                    captureOriginals: Bool, log: (String) -> Void) throws {
-        do {
-            try Hotd0g.grant("/private/var/mobile/Library")
-        } catch {
-            throw PlistStoreError.io("Library grant failed: \(error.localizedDescription)")
-        }
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         let url = URL(fileURLWithPath: path)
+        do {
+            try Hotd0g.grant("/private/var/mobile/Library/Preferences")
+        } catch {
+            throw PlistStoreError.io("Preferences grant failed: \(error.localizedDescription)")
+        }
         let existing = try StoredFile.readIfPresent(url)
         var dict = try existing.map { try StoredFile.dictionary($0, at: url) } ?? [:]
         if captureOriginals {
@@ -151,11 +156,11 @@ final class PlistStore {
             throw PlistStoreError.io("could not encode \(domain.fileName)")
         }
         do {
-            try data.write(to: url)
+            try Hotd0g.writeCreating(path, data)
         } catch {
             throw PlistStoreError.io("\(domain.fileName) is not writable: \(error.localizedDescription)")
         }
-        guard try Data(contentsOf: url) == data else {
+        guard try Hotd0g.readOptional(path) == data else {
             throw PlistStoreError.io("verification failed: \(domain.fileName)")
         }
         FacetLog.shared.append("[prefs] wrote \(changes.count) key(s) directly to \(domain.fileName) — reboot required")
