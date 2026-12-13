@@ -2,51 +2,19 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
-## [0.1.15] - 2026-12-13
+## [0.1.9.1] - 2026-12-13
 
 ### Added
 
-- **System Tweaks**: added **No AirDrop “Everyone” time limit** (`OverrideTimeLimitEveryoneMode` in `com.apple.sharingd.plist`, new sharingd plist domain).
-
-## [0.1.14] - 2026-12-13
-
-### Added
-
-- **Status Bar**: added **Battery detail text** toggle with a custom text field (`batteryDetailString`, classic struct path). On iOS 26 the percentage lives inside the battery glyph, so the text may replace the number inside the icon.
-
-### Fixed
-
-- **System Tweaks**: Lock Screen footnote copy no longer claims a reboot is required; it applies immediately.
-
-## [0.1.13] - 2026-12-13
-
-### Added
-
-- **System Tweaks**: added **Lock Screen footnote** with a custom text field. Writes `LockScreenFootnote` into `SharedDeviceConfiguration.plist` (configuration-profiles system group) via hotd0g grant + in-place write; takes effect after a reboot.
-
-## [0.1.12] - 2026-12-13
-
-### Added
-
-- **Status Bar**: added **Hide charging icon** toggle (classic struct path) that forces `batteryState` to unplugged, removing the green fill and bolt from the status-bar battery while plugged in. This is separate from System Tweaks' Hide the charging banner, which targets the Lock Screen charging notice.
-
-## [0.1.11] - 2026-12-13
-
-### Fixed
-
-- **System Tweaks**: granting the Preferences directory is refused (EPERM), so preference plists are now written in place with open(O_CREAT|O_TRUNC) after granting `Library`. If `com.apple.springboard.plist` still refuses the write, SpringBoard keys fall back to `.GlobalPreferences.plist`, and toggle state reads them back from there.
-
-## [0.1.10] - 2026-12-13
-
-### Fixed
-
-- **System Tweaks**: preference plists are now written in place through the hotd0g shim after granting the Preferences directory, instead of Foundation `Data.write` after granting `Library`. The old path failed with a permission error on `com.apple.springboard.plist` under iOS 26 (e.g. Hide the charging banner could never apply).
+- Re-applied the local modifications on top of upstream 0.1.9: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, and the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys.
 
 ## [0.1.9] - 2026-12-13
 
 ### Added
 
-- **Status Bar**: added **Hide SIM label badge** toggle that clears the boxed SIM plan-label badge iOS shows before the carrier name in Control Center (classic struct badge override on iOS 26 and earlier, empty `badgeString` in the iOS 27+ archive).
+- **Control Center Widgets**: added iOS 18+ Control Center buttons (**Clear Badges & Respring**, **Clear All App Badges**, and **Refresh SpringBoard**).
+- **Shortcuts (App Intents)**: added **Clear Badges & Respring**, **Clear All App Badges**, **Clear App Badge** (pick any single app), and **Refresh SpringBoard** actions.
+- **System Tweaks**: moved **Show seconds in system time (`HH:mm:ss`)** into its own **Date & Time** section and clarified it does not affect the status bar.
 
 ## [0.1.8] - 2026-12-13
 
