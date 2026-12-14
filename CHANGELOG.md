@@ -7,6 +7,7 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 ### Added
 
 - Re-applied the local modifications on top of upstream 0.2.3: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, and the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
+- Rebuild triggered after the first 0.2.3.1 build was cancelled by GitHub macOS runner capacity limits before any step ran.
 
 ## [0.2.3] - 2026-12-14
 
