@@ -2,29 +2,74 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
-## [0.1.18] - 2026-12-14
+## [0.2.3.1] - 2026-12-15
 
 ### Added
 
-- Re-applied the local modifications on top of upstream 0.1.10 (fork version continues from 0.1.17 so it installs over the previous build): **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, and the custom-icon restore permission fix.
+- Re-applied the local modifications on top of upstream 0.2.3: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, and the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
+
+## [0.2.3] - 2026-12-14
+
+### Added
+
+- **iPhone Duo & iPad adaptive display support**: supports full-screen resizing on unfolded inner displays and all orientations without triggering the unadapted compatibility prompt.
+- **Expanded Camera switches** (automatically filtered by device model and iOS version):
+  - Always-on top indicators: live physical lens aperture, manual focus position, and Dual Capture front PIP indicator.
+  - Practical switches: single shot on self-timer (disables 10-photo burst), preserve all Camera settings, night starburst mitigation, C2PA provenance capture, orientation guide overlay, mute video recording audio, and alternate Camera UI layout.
+  - Advanced overrides: Personal Photographer mode (iOS 27+), plus Smart Framing, Cinematic audio mixing, TrueVideo, and Ultra Wide/Telephoto Night mode on older models.
+- **Four new System Tweaks groups** (all with in-place backups and one-tap restore):
+  - **Display**: high refresh rate and Variable Refresh Rate (VRR) on external USB-C displays.
+  - **Safari**: unlimited tabs (removes the 500-tab limit) and built-in automatic dark mode for web pages (iOS 27+).
+  - **Clipboard**: disable Universal Clipboard while keeping Handoff, announce all silent background pastes, and play a sound on paste.
+  - **Accessibility**: hide the Back Tap confirmation banner, enhanced percussion/vocals in Music Haptics, and AssistiveTouch bubble mode.
+
+### Fixed
+
+- Fixed Call Tones silencing failing on iOS 27 devices where `StopDisclosure.caf` is absent or replaced by a directory.
+- Fixed preference backup permission errors when saving System Tweaks or Camera switches on some systems.
+- Fixed "Dual front & rear video" resetting after a force restart.
+
+## [0.2.2] - 2026-12-14
+
+### Fixed
+
+- Since 0.2.0, System Tweaks (and other modules) failed with "Could not obtain access: NSPOSIXErrorDomain 1" — the in-place backup folder is hidden, and FileProvider refuses to grant hidden items; the grant now falls back to the `Library` token, which covers it.
+
+## [0.2.1] - 2026-12-14
+
+### Fixed
+
+- Severe lag / second-generation freeze in the AI Home Organizer — streaming updates are throttled to ~10fps, the plan preview layout is computed once and cached, the message list is lazy, and the miniature page cards skip redraw when unchanged.
+- Connecting to a self-hosted / plain-HTTP (`http://…`) AI endpoint was blocked by App Transport Security — added an ATS exception to allow non-HTTPS endpoints.
+
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- **AI Home Organizer**: reads and writes the Home Screen layout directly via `hotd0g` — no pairing, no computer, no VPN tunnel — and applies via a NeoSpring refresh.
+  - Conversational organizing over any OpenAI-compatible endpoint (SSE streaming; works with DeepSeek / OpenAI / OpenRouter / Gemini, etc.) with a customizable style prompt; live reasoning display with a "Thinking Ns / Thought for Ns" timer, collapsed by default and expandable to the full chain.
+  - Composer uses native iOS 26 Liquid Glass (interactive), expands to a large editor on focus, switches models from a picker, attaches reference images (vision models), and the send button becomes a stop button while generating.
+  - Preview before applying: the chat renders a miniature of the resulting layout plus each folder's contents; nothing is written until you confirm.
+  - When a request can't be met or has several approaches, the AI asks back and offers tappable options (or type your own).
+  - Compact the layout to a target page count: folders, loose apps, and widgets are repacked across the grid, so the page count follows the content.
+  - API-free local actions: sort by name (A–Z / Z–A), dissolve folders on selected pages, multiple layout snapshots with one-tap restore.
+  - Before writing, it verifies app and widget conservation and a valid layout structure, backs up in place, and keeps the Dock untouched; any failed check aborts without writing.
+- **In-place backups**: Wallet card face, custom icons, badges, status bar, system tweaks, and call tones now store backups in their system directories, so they're still recognized and restorable after reinstalling Facet.
+
+### Changed
+
+- Home tools are sorted by rendered title width, shortest to longest.
+
+### Fixed
+
+- On devices without iCloud Drive enabled, `hotd0g` couldn't obtain its carrier and failed — it now falls back to the app's own container, so everything works without iCloud Drive.
+- Custom Icons: removing a WebClip on restore failed ("no access") — deletion now goes through `hotd0g` instead of the unprivileged file API.
 
 ## [0.1.10] - 2026-12-13
 
 ### Added
 
 - **Sandbox Token (`YangJiiii/blobswap` compatibility)**: added **About → Sandbox Token (blobswap)** to import and consume sandbox-extension tokens from the `hotd0g` activation helper, allowing Facet to run with any custom Bundle ID alongside other `hotd0g` tools on a single explicit-App-ID certificate.
-
-## [0.1.17] - 2026-12-13
-
-### Fixed
-
-- **Custom icons**: restore / restore-all now also grant the `WebClips` and `SpringBoard` directories before deleting a `.webclip` or rewriting `IconState.plist`; previously only the `Library` root was granted, so restoring failed with "no access permission" and the original icon was not hidden in place.
-
-## [0.1.16] - 2026-12-13
-
-### Added
-
-- Re-applied the local modifications on top of upstream 0.1.9 (fork version continues from 0.1.15 so it installs over the previous build): **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, and the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys.
 
 ## [0.1.9] - 2026-12-13
 

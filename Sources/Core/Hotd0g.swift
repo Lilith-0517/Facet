@@ -81,6 +81,7 @@ enum Hotd0g {
     }
 
     static func hasTokenCoverage(for path: String) -> Bool {
+        if isUnsandboxed { return true }
         let target = normalizePath(path)
         tokenLock.lock()
         let roots = consumedRoots
@@ -160,7 +161,18 @@ enum Hotd0g {
         return dict(hd_connect())["ok"] as? Bool == true
     }
 
+    /// True when the binary carries the TrollStore no-sandbox entitlement, so
+    /// every system path is reachable with a plain syscall and hotd0g's XPC
+    /// grant dance is unnecessary. Probed once against a directory no sandboxed
+    /// app can open and no hotd0g token ever covers, so token order can't fool it.
+    static let isUnsandboxed: Bool = {
+        let fd = open("/private/var/mobile/Media", O_RDONLY | O_DIRECTORY)
+        if fd >= 0 { close(fd); return true }
+        return false
+    }()
+
     static func grant(_ path: String) throws {
+        if isUnsandboxed { return }
         if hasTokenCoverage(for: path) { return }
         try check(dict(hd_grant_path(path)))
     }
@@ -263,6 +275,104 @@ enum Hotd0g {
         try grant(dir)
         if unlink(path) != 0, errno != ENOENT {
             throw Hotd0gError.io(String(cString: strerror(errno)) + " (unlink)")
+        }
+    }
+
+    /// Grants access to the nearest existing ancestor and creates `path` (including intermediate directories).
+    static func ensureDirectory(_ path: String) throws {
+        let norm = normalizePath(path)
+        var probe = norm
+        while probe.count > 1 {
+            var st = stat()
+            if stat(probe, &st) == 0 {
+                try? grant(probe)
+                break
+            }
+            let parent = (probe as NSString).deletingLastPathComponent
+            if parent == probe { break }
+            try? grant(parent)
+            probe = parent
+        }
+        try? grant("/private/var/mobile/Library")
+
+        let comps = norm.split(separator: "/").map(String.init)
+        var current = ""
+        for comp in comps {
+            current += "/" + comp
+            var st = stat()
+            if stat(current, &st) == 0 { continue }
+            if mkdir(current, 0o755) != 0 && errno != EEXIST {
+                let parent = (current as NSString).deletingLastPathComponent
+                try? grant(parent)
+                if mkdir(current, 0o755) != 0 && errno != EEXIST {
+                    throw Hotd0gError.io("mkdir \((current as NSString).lastPathComponent): " + String(cString: strerror(errno)))
+                }
+            }
+        }
+    }
+
+    static func fileExists(_ path: String) -> Bool {
+        let norm = normalizePath(path)
+        let dir = (norm as NSString).deletingLastPathComponent
+        try? grant(dir)
+        var st = stat()
+        if stat(norm, &st) == 0 { return true }
+        try? grant("/private/var/mobile/Library")
+        return stat(norm, &st) == 0
+    }
+
+    static func modificationDate(_ path: String) -> Date? {
+        let norm = normalizePath(path)
+        let dir = (norm as NSString).deletingLastPathComponent
+        try? grant(dir)
+        var st = stat()
+        if stat(norm, &st) != 0 {
+            try? grant("/private/var/mobile/Library")
+            guard stat(norm, &st) == 0 else { return nil }
+        }
+        let sec = TimeInterval(st.st_mtimespec.tv_sec) + TimeInterval(st.st_mtimespec.tv_nsec) / 1_000_000_000
+        return Date(timeIntervalSince1970: sec)
+    }
+
+    static func listDirectory(_ path: String) -> [String] {
+        let norm = normalizePath(path)
+        try? grant(norm)
+        var dp = opendir(norm)
+        if dp == nil {
+            try? grant((norm as NSString).deletingLastPathComponent)
+            try? grant("/private/var/mobile/Library")
+            dp = opendir(norm)
+        }
+        guard let dirp = dp else { return [] }
+        defer { closedir(dirp) }
+        var out: [String] = []
+        while let ent = readdir(dirp) {
+            let name = withUnsafePointer(to: ent.pointee.d_name) {
+                $0.withMemoryRebound(to: CChar.self, capacity: Int(ent.pointee.d_namlen) + 1) {
+                    String(cString: $0)
+                }
+            }
+            if name != "." && name != ".." {
+                out.append(name)
+            }
+        }
+        return out.sorted()
+    }
+
+    static func removeDirectoryRecursive(_ path: String) {
+        let norm = normalizePath(path)
+        let dir = (norm as NSString).deletingLastPathComponent
+        try? grant(dir)
+        try? grant("/private/var/mobile/Library")
+        var st = stat()
+        guard lstat(norm, &st) == 0 else { return }
+        if (st.st_mode & S_IFMT) == S_IFDIR {
+            for child in listDirectory(norm) {
+                removeDirectoryRecursive(norm + "/" + child)
+            }
+            _ = rmdir(norm)
+        } else {
+            _ = unlink(norm)
         }
     }
 

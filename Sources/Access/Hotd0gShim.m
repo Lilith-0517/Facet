@@ -706,7 +706,24 @@ static BOOL FPCarrier(NSData **outBookmark, NSString **outBlob, NSString **outDo
             L(@"carrier: ready (%lu bytes, blob %lu chars)",
               (unsigned long)bookmark.length, (unsigned long)blob.length);
         } else {
-            L(@"carrier: no usable file-provider identifier (%@)", error ?: @"missing key 0x2070");
+            // No iCloud Drive on this device: the app's own container works as the
+            // carrier and the daemon never validates the blob (hotd0g README), so a
+            // synthetic one is enough. Mirrors the poc's PrepareCarrier fallback.
+            NSError *ownError = nil;
+            NSData *own = [[NSURL fileURLWithPath:NSHomeDirectory()]
+                bookmarkDataWithOptions:0
+                includingResourceValuesForKeys:nil
+                relativeToURL:nil
+                error:&ownError];
+            if (own.length) {
+                carrier = own;
+                blob = @"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+                domain = @"";
+                L(@"carrier: own container bookmark (%lu bytes, synthetic blob)",
+                  (unsigned long)own.length);
+            } else {
+                L(@"carrier: no usable file-provider identifier (%@)", error ?: @"missing key 0x2070");
+            }
         }
     });
     if (!carrier) return NO;
@@ -939,7 +956,15 @@ NSDictionary *hd_grant_path(NSString *path) {
     L(@"grant: %@", canonical);
     if ([canonical isEqualToString:@"/private/var/mobile/Library"] ||
         [canonical hasPrefix:@"/private/var/mobile/Library/"]) {
-        return hd_fid_grant(canonical);
+        NSDictionary *grant = hd_fid_grant(canonical);
+        // FileProvider refuses hidden items such as .facet-backups (EPERM);
+        // the Library token covers every descendant, so fall back to it.
+        if (![grant[@"ok"] boolValue] && !ConnectionLost() &&
+            ![canonical isEqualToString:@"/private/var/mobile/Library"]) {
+            L(@"grant %@ failed (%@), falling back to Library", canonical, grant[@"detail"]);
+            grant = hd_fid_grant(@"/private/var/mobile/Library");
+        }
+        return grant;
     }
     return hd_bookmark_grant(canonical);
 }
