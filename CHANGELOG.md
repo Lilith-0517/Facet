@@ -2,12 +2,34 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.2.5.1] - 2026-12-16
+
+### Added
+
+- Re-applied the local modifications on top of upstream 0.2.5: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
+
+## [0.2.5] - 2026-12-16
+
+### Improved
+
+- **Auto-activate Sandbox Token**: Opening **About → Sandbox Token (blobswap)** now automatically activates and refreshes the transferable sandbox-extension token in the background once per session (without overwriting your clipboard or showing a popup), so you don't need to tap Activate every time you revisit the page.
+
+## [0.2.4] - 2026-12-16
+
+### Added
+
+- **Built-in Activation Helper (Generate & Copy Sandbox Token)**: Facet can now grant and issue transferable read-write sandbox-extension tokens (`Containers/Data/Application`, `Media`, `Library`) directly from **About → Sandbox Token (blobswap)** and copy them to the clipboard, so other Bundle IDs (another Facet build or other hotd0g tools) can paste and run without an explicit App ID match.
+
+### Improved
+
+- Clearer XPC / Bundle ID mismatch error message guiding users to match the Bundle ID to the signing certificate's App ID or sign via SideStore / AltStore / LiveContainer / a wildcard certificate.
+- Fixed `isUnsandboxed` detection so importing a `/private/var/mobile/Media` sandbox token can no longer falsely classify a sandboxed build as TrollStore unsandboxed.
+
 ## [0.2.3.1] - 2026-12-15
 
 ### Added
 
 - Re-applied the local modifications on top of upstream 0.2.3: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, and the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
-- Rebuild triggered after the first 0.2.3.1 build was cancelled by GitHub macOS runner capacity limits before any step ran.
 
 ## [0.2.3] - 2026-12-14
 
