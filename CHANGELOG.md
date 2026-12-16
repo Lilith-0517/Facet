@@ -4,6 +4,8 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 
 ## [0.2.5.1] - 2026-12-16
 
+<!-- rebuild retrigger 2026-12-16 evening: previous Actions run cancelled in queue (runner capacity) -->
+
 ### Added
 
 - Re-applied the local modifications on top of upstream 0.2.5: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
