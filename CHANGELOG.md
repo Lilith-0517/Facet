@@ -5,6 +5,7 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 ## [0.2.5.1] - 2026-12-16
 
 <!-- rebuild retrigger 2026-12-16 evening: previous Actions run cancelled in queue (runner capacity) -->
+<!-- rebuild retrigger 2026-12-17: previous Actions run 49843917944 cancelled in queue again, no steps ran -->
 
 ### Added
 
