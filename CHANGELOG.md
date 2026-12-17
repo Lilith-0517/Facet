@@ -6,6 +6,11 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 
 <!-- rebuild retrigger 2026-12-16 evening: previous Actions run cancelled in queue (runner capacity) -->
 <!-- rebuild retrigger 2026-12-17: previous Actions run 49843917944 cancelled in queue again, no steps ran -->
+<!-- rebuild retrigger 2026-12-17 07:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
+<!-- rebuild retrigger 2026-12-17 13:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
+<!-- rebuild retrigger 2026-12-17 19:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
+
+<!-- rebuild retrigger 2026-12-18 01:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
 
 ### Added
 
