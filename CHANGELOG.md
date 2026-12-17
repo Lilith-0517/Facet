@@ -11,6 +11,7 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 <!-- rebuild retrigger 2026-12-17 19:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
 
 <!-- rebuild retrigger 2026-12-18 01:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
+<!-- rebuild retrigger 2026-12-18 07:03: previous Actions run 50108920303 cancelled in queue again, no steps ran -->
 
 ### Added
 
