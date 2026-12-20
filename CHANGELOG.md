@@ -2,20 +2,34 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
-## [0.2.5.1] - 2026-12-16
+## [0.2.6.1] - 2026-12-21
 
-<!-- rebuild retrigger 2026-12-16 evening: previous Actions run cancelled in queue (runner capacity) -->
-<!-- rebuild retrigger 2026-12-17: previous Actions run 49843917944 cancelled in queue again, no steps ran -->
-<!-- rebuild retrigger 2026-12-17 07:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
-<!-- rebuild retrigger 2026-12-17 13:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
-<!-- rebuild retrigger 2026-12-17 19:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
+Fork build based on upstream 0.2.6. SIM badge labels and AirDrop permanent
+"Everyone" mode now use the upstream implementations (the fork's own versions
+were removed). Retained fork changes: hide charging icon, battery detail
+text, Lock Screen footnote, SpringBoard plist write fallback to
+.GlobalPreferences, and AI Home Organizer themed-icon name resolution.
 
-<!-- rebuild retrigger 2026-12-18 01:03: previous Actions run 49858695374 cancelled in queue again, no steps ran -->
-<!-- rebuild retrigger 2026-12-18 07:03: previous Actions run 50108920303 cancelled in queue again, no steps ran -->
+## [0.2.6] - 2026-12-21
 
-### Added
+### Highlights
 
-- Re-applied the local modifications on top of upstream 0.2.5: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
+- **AirDrop Permanent “Everyone” Mode** (Tools → AirDrop): disables the 10-minute automatic revert back to “Contacts Only” via `OverrideTimeLimitEveryoneMode` in `com.apple.sharingd.plist` across all regions (including Mainland China models) — **takes effect immediately with no reboot or respring required**, with optional immediate “Everyone” switch and one-tap restore.
+- **Apple Watch Cross-Version Pairing Unlock** (Tools → Watch Pairing): bidirectional `NanoRegistry` compatibility unlock (`maxPairingCompatibilityVersion`, `minPairingCompatibilityVersion`, `minPairingCompatibilityVersionWithChipID`, `minQuickSwitchCompatibilityVersion`, and EOL chip-ID blocklist reset) so lower-iOS iPhones can pair newer watchOS models without updating iOS, and newer iOS can revive retired Apple Watch models (existing Watch data preserved).
+- **Liquid Glass Customization** (Tools → Liquid Glass): live preview card plus binary-verified `.GlobalPreferences` switches (**no KRW needed; applies on Refresh SpringBoard**) — including **per-surface specular rim removal** (Dock only, Folders only, Widgets only, or everywhere while keeping glass refraction), clear-glass drop-shadow removal, classic Dock fallback, flat icons, **forcing Liquid Glass onto older SDK apps**, **overriding developer `Info.plist` Liquid Glass opt-outs (`IgnoreSolariumOptOut`)**, and custom highlight/border opacity sliders.
+- **CarPlay Wallpaper Replacement** (Tools → CarPlay Wallpaper): inspects `com.apple.CarPlayWallpaper` Dark & Light `.cpbitmap` cache slots, previews current wallpapers, and replaces single or batch Dark/Light slots in place at exact native dimensions (reconnect CarPlay to apply; untouched backups kept automatically).
+- **Verified iOS 27.0+ System Tweaks** (apply on Refresh SpringBoard): **numeric cellular RSSI (`dBm`) in status bar**, **single-tap status bar to open Control Center**, **permanent “No SIM Card Installed” alert suppression**, **force all apps to support window resizing**, skip unlock icon fly-in animation, disable App Switcher snapshots, disable wallpaper parallax, allow notifications during screen sharing, haptic tap on Raise to Wake, and unlock hidden internal system widgets.
+- **Lock Screen Passcode Theme** (#23): import `.passthm` or ZIP archives containing `0–9` key artwork, preview all ten keys, apply at native dimensions with durable backups and readback verification, save themes locally, and restore original artwork.
+- **Wallet Card Face 50+ built-in gallery, text overlay, bulk apply & skin packs** (#41): 50+ built-in card designs across 8 categories, custom text overlay in the crop sheet, one-tap bulk apply across all Wallet cards, and `.json` skin pack import/export.
+- **Batch PNG icon import, Status Bar SIM badges & presets, Settings transfer & AI Organizer options** (#5, #30, #76, #82): batch-import `bundleID.png` icon folders, customize or hide primary/secondary SIM badge labels (#68), named status bar presets, full settings/presets JSON export & import, advanced AI Home Organizer API parameters, and backup card artwork thumbnails & full-size preview.
+
+### Hardening & Fixes
+
+- **Boot-safe system file write hardening**: added strict per-key `SystemStatus.framework` subclass preflight validation and live `STStatusBarData` unarchive verification before touching `StatusBarOverrides.archive`, eliminated premature `O_TRUNC` across file writers, and added transactional byte-for-byte readback verification with automatic rollback on mismatch.
+- **Accurate per-domain activation & live reload**: automatically posts Darwin reload notifications after plist edits — AirDrop activates immediately, Camera and Safari switches apply on app relaunch, and Liquid Glass / System Tweaks offer one-tap Refresh SpringBoard.
+- **Fixed iOS 17 / 18 `NSFileProviderErrorDomain -1005` on Library grants** (#66, #69, #81) via automatic PhotosFileProvider fallback.
+- **Fixed custom icons opening `facet.local` in browsers / in-app browsers** (#64, #70, #78).
+- **Fixed iOS 16 Wallet photo picker crop sheet (#73), AI Home Organizer folder app retention, and Backups tab reload loop (#50, #72)**, and updated compatibility docs to public iOS 27.3 (#55, #59).
 
 ## [0.2.5] - 2026-12-16
 
@@ -33,12 +47,6 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 
 - Clearer XPC / Bundle ID mismatch error message guiding users to match the Bundle ID to the signing certificate's App ID or sign via SideStore / AltStore / LiveContainer / a wildcard certificate.
 - Fixed `isUnsandboxed` detection so importing a `/private/var/mobile/Media` sandbox token can no longer falsely classify a sandboxed build as TrollStore unsandboxed.
-
-## [0.2.3.1] - 2026-12-15
-
-### Added
-
-- Re-applied the local modifications on top of upstream 0.2.3: **Hide SIM label badge**, **Hide charging icon**, **Battery detail text**, **Lock Screen footnote**, **No AirDrop “Everyone” time limit**, the in-place plist write fix with `.GlobalPreferences` fallback for SpringBoard keys, and the custom-icon restore permission fix, and themed-icon (WebClip) name resolution for the AI Home Organizer.
 
 ## [0.2.3] - 2026-12-14
 

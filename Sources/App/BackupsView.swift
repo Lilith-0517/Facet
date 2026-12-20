@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct BackupsView: View {
     @EnvironmentObject private var model: AppModel
@@ -39,6 +40,7 @@ struct BackupsView: View {
             || statusBar.hasBackup
             || springboard.hasBackup
             || tones.hasBackup
+            || CarPlayWallpaperStore.hasAnyBackup
     }
 
     var body: some View {
@@ -99,7 +101,7 @@ struct BackupsView: View {
                         subtitle: sub.isEmpty ? nil : sub,
                         busy: iconTheme.busy
                     ) {
-                        Task { await iconTheme.restoreAll() }
+                        Task { await iconTheme.restoreAll(originalLayout: true) }
                     }
                 }
             }
@@ -145,14 +147,58 @@ struct BackupsView: View {
                 }
             }
 
-            if springboard.hasBackup(for: [.springboard, .globalPreferences]) {
+            if springboard.hasBackup(for: [.sharingd]) {
+                Section(L("AirDrop")) {
+                    SystemBackupActionRow(
+                        title: L("Restore original AirDrop settings"),
+                        subtitle: formatDate(springboard.backupDate(for: [.sharingd])),
+                        busy: springboard.busy
+                    ) {
+                        Task { await springboard.restoreOriginal(domains: [.sharingd]) }
+                    }
+                }
+            }
+
+            if springboard.hasBackup(for: [.nanoRegistry]) {
+                Section(L("Watch Pairing")) {
+                    SystemBackupActionRow(
+                        title: L("Restore original Watch pairing settings"),
+                        subtitle: formatDate(springboard.backupDate(for: [.nanoRegistry])),
+                        busy: springboard.busy
+                    ) {
+                        Task { await springboard.restoreOriginal(domains: [.nanoRegistry]) }
+                    }
+                }
+            }
+
+            if CarPlayWallpaperStore.hasAnyBackup {
+                Section(L("CarPlay Wallpaper")) {
+                    SystemBackupActionRow(
+                        title: L("Restore all original CarPlay wallpapers"),
+                        subtitle: String(format: L("%d backed-up slots"), CarPlayWallpaperStore.backedUpCount),
+                        busy: false
+                    ) {
+                        Task.detached(priority: .userInitiated) {
+                            _ = try? CarPlayWallpaperStore.restoreAll { FacetLog.shared.append("[carplay] \($0)") }
+                            await MainActor.run { refreshTick = UUID() }
+                        }
+                    }
+                }
+            }
+
+            let tweakDomains: Set<PlistDomain> = [
+                .springboard, .globalPreferences, .uiKit, .coreAnimation, .pasteboard,
+                .accessibility, .safari, .softwareUpdateServices, .mobileSoftwareUpdate,
+                .coreMotion, .chronod
+            ]
+            if springboard.hasBackup(for: tweakDomains) {
                 Section(L("System Tweaks")) {
                     SystemBackupActionRow(
                         title: L("Restore original preferences"),
-                        subtitle: formatDate(springboard.backupDate(for: [.springboard, .globalPreferences])),
+                        subtitle: formatDate(springboard.backupDate(for: tweakDomains)),
                         busy: springboard.busy
                     ) {
-                        Task { await springboard.restoreOriginal(domains: [.springboard, .globalPreferences]) }
+                        Task { await springboard.restoreOriginal(domains: tweakDomains) }
                     }
                 }
             }
@@ -193,7 +239,6 @@ struct BackupsView: View {
                 }
             }
         }
-        .id(refreshTick)
         .navigationTitle(L("Backups"))
         .task {
             await reloadAllInPlaceBackups()
@@ -325,14 +370,32 @@ struct BackupRow: View {
     let onRestore: () -> Void
     let onDelete: () -> Void
     @State private var confirm = false
+    @State private var artwork: UIImage?
+    @State private var showingPreview = false
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: entry.direction == "flash" ? "creditcard" : "arrow.uturn.backward")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.primary)
-                .frame(width: 30, height: 30)
-                .facetGlassSurface(cornerRadius: 8)
+            Button {
+                showingPreview = true
+            } label: {
+                // No glass surface over the artwork: on iOS 26 glassEffect would
+                // blur/tint the thumbnail itself.
+                if let data = entry.thumbnailData, let ui = UIImage(data: data) {
+                    Image(uiImage: ui)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 48, height: 30)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                } else {
+                    Image(systemName: entry.direction == "flash" ? "creditcard" : "arrow.uturn.backward")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.primary)
+                        .frame(width: 48, height: 30)
+                        .facetGlassSurface(cornerRadius: 6)
+                }
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(L("Preview"))
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.cardName)
                     .font(.subheadline.weight(.medium))
@@ -353,6 +416,43 @@ struct BackupRow: View {
                 Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text(L("Puts the original pre-write artwork files back."))
+            }
+        }
+        .sheet(isPresented: $showingPreview) {
+            NavigationStack {
+                VStack(spacing: 18) {
+                    Text(entry.cardName).font(.headline)
+                    Text(entry.createdAt.formatted()).foregroundStyle(.secondary)
+                    if let img = artwork ?? entry.thumbnailData.flatMap({ UIImage(data: $0) }) {
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    } else {
+                        Label(L("Preview unavailable"), systemImage: "photo")
+                    }
+                }
+                .padding()
+                .navigationTitle(L("Preview"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    Button(L("Done")) {
+                        showingPreview = false
+                    }
+                }
+                .task {
+                    guard artwork == nil else { return }
+                    let selected = entry
+                    let loaded = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+                        guard let bytes = CardStore.shared.backupArtwork(selected),
+                              let image = Skins.image(fromArt: bytes),
+                              let data = Skins.thumbnail(fromImage: image, maxDimension: 960) else {
+                            return nil
+                        }
+                        return UIImage(data: data)
+                    }.value
+                    artwork = loaded
+                }
             }
         }
         .swipeActions {
