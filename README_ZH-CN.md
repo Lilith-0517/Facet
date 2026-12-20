@@ -37,6 +37,11 @@
 | 刷新 SpringBoard | 内置 NeoSpring 刷新 |
 | 诊断与多语言 | 内置运行日志；支持英文、简体中文、繁体中文 |
 
+### 全开关操作与生效验证指引（PDF）
+
+- **简体中文**：[`docs/Facet_Switches_Verification_Guide_ZH.pdf`](docs/Facet_Switches_Verification_Guide_ZH.pdf)
+- **English**：[`docs/Facet_Switches_Verification_Guide_EN.pdf`](docs/Facet_Switches_Verification_Guide_EN.pdf)
+
 ### 锁屏密码主题（Passcode Theme）
 
 打开「锁屏密码主题」。该工具使用与 Facet 其他工具一致的原生 Form 分组与操作行，支持简体中文、繁体中文与英文。

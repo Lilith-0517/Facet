@@ -37,6 +37,11 @@ An iOS customization utility for Wallet card artwork, custom app icons, app badg
 | Refresh SpringBoard | Built-in NeoSpring respring |
 | Diagnostics & Languages | Built-in log viewer; English, Simplified Chinese, Traditional Chinese |
 
+### Switch Operation & Verification Guide (PDF)
+
+- **English**: [`docs/Facet_Switches_Verification_Guide_EN.pdf`](docs/Facet_Switches_Verification_Guide_EN.pdf)
+- **简体中文**: [`docs/Facet_Switches_Verification_Guide_ZH.pdf`](docs/Facet_Switches_Verification_Guide_ZH.pdf)
+
 ### Passcode Theme
 
 Open **Tools → Passcode Theme**. This tool uses the same native Form sections and action rows as the other Facet tools.
