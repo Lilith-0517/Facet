@@ -13,6 +13,9 @@ capacity = -1 and state = 0, testing whether the green bolt hides without
 freezing the percentage. Both are unverified sentinels; turning the switches
 off and re-applying, or Restore original status bar, removes the entries.
 
+Retrigger: previous run was cancelled in queue before any step ran; this
+commit re-runs the build so the auto-release workflow publishes v0.2.6.3.
+
 ## [0.2.6.2] - 2026-12-21
 
 Fork build based on upstream 0.2.6 plus post-release commits up to cd43f70
