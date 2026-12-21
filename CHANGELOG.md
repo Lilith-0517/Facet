@@ -2,6 +2,17 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.2.6.3] - 2026-12-22
+
+Experimental fork build on iOS 27 archive path. When cellular bars are not
+explicitly set, the cellular entry now writes displayValue/rawValue = -1
+instead of a frozen full-bar 4, testing whether SpringBoard passes the live
+signal through when only the carrier name / badge is overridden. Hide
+charging icon now also writes a battery entry on the archive path with
+capacity = -1 and state = 0, testing whether the green bolt hides without
+freezing the percentage. Both are unverified sentinels; turning the switches
+off and re-applying, or Restore original status bar, removes the entries.
+
 ## [0.2.6.2] - 2026-12-21
 
 Fork build based on upstream 0.2.6 plus post-release commits up to cd43f70

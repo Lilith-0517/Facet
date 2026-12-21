@@ -110,7 +110,13 @@ enum StatusBarArchive {
         }
 
         func addCellular(_ carrier: String?, badge: String? = nil, bars: Int?, type: Int = 0) -> Int {
-            let clamped = max(0, min(5, bars ?? 4))
+            // EXPERIMENT (fork 0.2.6.3): when the user did not set cellular
+            // bars (gsmOn == false, bars == nil), write the -1 sentinel for
+            // displayValue/rawValue instead of a frozen full-bar 4, hoping
+            // SpringBoard treats -1 as "no override / pass live signal
+            // through". Unverified on device; turning the carrier/badge
+            // override off or Restore original removes the entry entirely.
+            let clamped = bars.map { max(0, min(5, $0)) } ?? -1
             let clampedType = max(0, min(15, type))
             let textRef: BPValue
             if let carrier, !carrier.isEmpty {
@@ -157,11 +163,22 @@ enum StatusBarArchive {
             return add(.dict(pairs))
         }
 
-        func addBattery(_ percent: Int) -> Int {
-            let clamped = max(0, min(100, percent))
+        func addBattery(_ percent: Int?, detail: String? = nil) -> Int {
+            // EXPERIMENT (fork 0.2.6.3): percent == nil writes capacity=-1
+            // with state=0 (unplugged) for hide-charging-icon, hoping
+            // SpringBoard passes the live percentage through instead of
+            // freezing it. Unverified on device; turning the switch off
+            // and re-applying (or Restore original) removes the entry.
+            let clamped = percent.map { max(0, min(100, $0)) } ?? -1
+            let detailRef: BPValue
+            if let detail, !detail.isEmpty {
+                detailRef = .uid(add(.string(String(detail.prefix(64)))))
+            } else {
+                detailRef = .uid(0)
+            }
             let pairs: [(String, BPValue)] = [
                 ("capacity", .int(clamped)),
-                ("detailString", .uid(0)),
+                ("detailString", detailRef),
                 ("enabled", .bool(true)),
                 ("prominentlyShowsDetailString", .int(0)),
                 ("saverModeActive", .int(0)),
@@ -255,6 +272,11 @@ enum StatusBarArchive {
         }
         if config.batteryOn {
             dataPairs.append(("mainBatteryEntry", .uid(addBattery(config.battery))))
+        } else if config.hideChargingIcon {
+            // EXPERIMENT (fork 0.2.6.3): see addBattery. state=0 hides the
+            // green charging bolt; capacity=-1 is the pass-through guess.
+            let detail = config.batteryDetailOn ? config.batteryDetail : nil
+            dataPairs.append(("mainBatteryEntry", .uid(addBattery(nil, detail: detail))))
         }
         if config.wifiOn {
             dataPairs.append(("wifiEntry", .uid(addWifi(config.wifiBars))))
