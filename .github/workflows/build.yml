@@ -35,10 +35,18 @@ jobs:
           ref: ${{ env.REF }}
           fetch-depth: 0
 
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
+      - name: Print Xcode version
+        run: xcodebuild -version
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Run isolated regression checks
+        run: |
+          bash scripts/test-status-bar.sh
+          bash scripts/test-organizer-prompt.sh
+          bash scripts/test-keypad-artwork.sh
+          bash scripts/test-lock-screen.sh
 
       - name: Build IPA
         id: build
@@ -61,20 +69,41 @@ jobs:
           (cd "$RUNNER_TEMP/ipa" && zip -qr "$IPA_PATH" Payload)
           echo "ipa=$IPA_PATH" >> "$GITHUB_OUTPUT"
 
+          # TrollStore .tipa: ldid pseudo-signs the no-sandbox entitlements onto
+          # the main binary, so under TrollStore Facet reads/writes the system
+          # files directly (no hotd0g). TrollStore keeps the embedded entitlements.
+          mkdir -p "$RUNNER_TEMP/tipa/Payload"
+          cp -R "$RUNNER_TEMP/build/Facet.app" "$RUNNER_TEMP/tipa/Payload/"
+          ldid -SFacet.tipa.entitlements "$RUNNER_TEMP/tipa/Payload/Facet.app/Facet"
+          if ! ldid -e "$RUNNER_TEMP/tipa/Payload/Facet.app/Facet" | grep -q 'no-sandbox'; then
+            echo "tipa 缺少 no-sandbox entitlement" >&2; exit 1
+          fi
+          TIPA_PATH="$RUNNER_TEMP/Facet_${VERSION}.tipa"
+          (cd "$RUNNER_TEMP/tipa" && zip -qr "$TIPA_PATH" Payload)
+          echo "tipa=$TIPA_PATH" >> "$GITHUB_OUTPUT"
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: Facet-${{ steps.build.outputs.version }}
-          path: ${{ steps.build.outputs.ipa }}
+          path: |
+            ${{ steps.build.outputs.ipa }}
+            ${{ steps.build.outputs.tipa }}
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish release assets
-        if: env.TAG != ''
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           IPA: ${{ steps.build.outputs.ipa }}
+          TIPA: ${{ steps.build.outputs.tipa }}
         run: |
+          # Auto-release on push to main: tag from MARKETING_VERSION
+          # (steps.build.outputs.version). Tag pushes keep their own TAG.
+          if [[ -z "$TAG" ]]; then
+            TAG="v${{ steps.build.outputs.version }}"
+          fi
           version="${TAG#v}"
           notes="$RUNNER_TEMP/release-notes.md"
           : > "$notes"
@@ -90,10 +119,11 @@ jobs:
             printf 'Facet %s\n' "$TAG" >> "$notes"
           fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag \
+            gh release create "$TAG" --target "$GITHUB_SHA" \
               --title "Facet $TAG" --notes-file "$notes"
           fi
           assets=("$IPA")
+          [[ -n "${TIPA:-}" && -f "$TIPA" ]] && assets+=("$TIPA")
           [[ -f CHANGELOG.md ]] && assets+=("CHANGELOG.md")
           [[ -f CHANGELOG_ZH-CN.md ]] && assets+=("CHANGELOG_ZH-CN.md")
           gh release upload "$TAG" "${assets[@]}" --clobber
