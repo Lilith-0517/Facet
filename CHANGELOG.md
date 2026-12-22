@@ -20,6 +20,10 @@ Retrigger 2 (2026-12-22): run 50894264705 was also cancelled in queue
 before any step ran and Release v0.2.6.3 still does not exist; this commit
 re-runs the build again.
 
+Retrigger 3 (2026-12-22): run 50921110961 was also cancelled in queue
+before any step ran and Release v0.2.6.3 still does not exist; this commit
+re-runs the build again.
+
 ## [0.2.6.2] - 2026-12-21
 
 Fork build based on upstream 0.2.6 plus post-release commits up to cd43f70
